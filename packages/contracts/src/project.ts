@@ -570,7 +570,7 @@ export type ProjectWriteFileResult = typeof ProjectWriteFileResult.Type;
 
 export const ProjectCreateDirectoryInput = Schema.Struct({
   cwd: TrimmedNonEmptyString,
-  relativePath: TrimmedNonEmptyString.check(Schema.isMaxLength(PROJECT_WRITE_FILE_PATH_MAX_LENGTH)),
+  relativePath: TrimmedNonEmptyString.check(Schema.isMaxLength(PROJECT_FILE_PATH_MAX_LENGTH)),
 });
 export type ProjectCreateDirectoryInput = typeof ProjectCreateDirectoryInput.Type;
 
@@ -581,8 +581,8 @@ export type ProjectCreateDirectoryResult = typeof ProjectCreateDirectoryResult.T
 
 export const ProjectMoveEntryInput = Schema.Struct({
   cwd: TrimmedNonEmptyString,
-  fromPath: TrimmedNonEmptyString.check(Schema.isMaxLength(PROJECT_WRITE_FILE_PATH_MAX_LENGTH)),
-  toPath: TrimmedNonEmptyString.check(Schema.isMaxLength(PROJECT_WRITE_FILE_PATH_MAX_LENGTH)),
+  fromPath: TrimmedNonEmptyString.check(Schema.isMaxLength(PROJECT_FILE_PATH_MAX_LENGTH)),
+  toPath: TrimmedNonEmptyString.check(Schema.isMaxLength(PROJECT_FILE_PATH_MAX_LENGTH)),
 });
 export type ProjectMoveEntryInput = typeof ProjectMoveEntryInput.Type;
 
@@ -593,7 +593,7 @@ export type ProjectMoveEntryResult = typeof ProjectMoveEntryResult.Type;
 
 export const ProjectDeleteEntryInput = Schema.Struct({
   cwd: TrimmedNonEmptyString,
-  relativePath: TrimmedNonEmptyString.check(Schema.isMaxLength(PROJECT_WRITE_FILE_PATH_MAX_LENGTH)),
+  relativePath: TrimmedNonEmptyString.check(Schema.isMaxLength(PROJECT_FILE_PATH_MAX_LENGTH)),
 });
 export type ProjectDeleteEntryInput = typeof ProjectDeleteEntryInput.Type;
 
@@ -608,7 +608,7 @@ export const PROJECT_UPLOAD_URL_TTL_MS = 10 * 60_000;
 
 export const ProjectCreateUploadUrlInput = Schema.Struct({
   cwd: TrimmedNonEmptyString,
-  relativePath: TrimmedNonEmptyString.check(Schema.isMaxLength(PROJECT_WRITE_FILE_PATH_MAX_LENGTH)),
+  relativePath: TrimmedNonEmptyString.check(Schema.isMaxLength(PROJECT_FILE_PATH_MAX_LENGTH)),
   sizeBytes: NonNegativeInt.check(Schema.isLessThanOrEqualTo(PROJECT_UPLOAD_MAX_BYTES)),
   /** Without it an existing file is reported, not replaced. */
   overwrite: Schema.Boolean,
