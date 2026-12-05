@@ -76,7 +76,7 @@ async function downloadWorkspaceFile(
   const controller = new AbortController();
   const toastId = toastManager.add({
     type: "loading",
-    title: m(msg("Downloading {name}"), { name }),
+    title: m(msg`Downloading ${{ name }}`),
     timeout: 0,
     actionProps: { children: m(msg("Cancel")), onClick: () => controller.abort() },
   });
@@ -87,10 +87,9 @@ async function downloadWorkspaceFile(
     if (percent === shownPercent) return;
     shownPercent = percent;
     toastManager.update(toastId, {
-      description: m(msg("{loaded} of {total}"), {
-        loaded: formatAttachmentSize(loaded),
-        total: formatAttachmentSize(total),
-      }),
+      description: m(
+        msg`${{ loaded: formatAttachmentSize(loaded, m, undefined) }} of ${{ total: formatAttachmentSize(total, m, undefined) }}`,
+      ),
     });
   };
   try {
@@ -113,7 +112,7 @@ async function downloadWorkspaceFile(
     if (!controller.signal.aborted) {
       toastManager.add({
         type: "error",
-        title: m(msg("Could not download {name}"), { name }),
+        title: m(msg`Could not download ${{ name }}`),
         description: thrownErrorMessage(error, m) ?? m(msg("Please try again.")),
       });
     }

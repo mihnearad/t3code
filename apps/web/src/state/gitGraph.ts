@@ -3,7 +3,7 @@ import type { EnvironmentId, VcsGraphInput } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
 
 import { connectionAtomRuntime } from "../connection/runtime";
-import { revisionedQuery } from "./revisionedQuery";
+import { revisionedQuery } from "@t3tools/client-runtime/state/revisionedQuery";
 
 export const gitGraphEnvironment = createGitGraphEnvironmentAtoms(connectionAtomRuntime);
 

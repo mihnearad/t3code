@@ -277,14 +277,14 @@ export const GitGraphRefsColumn = memo(function GitGraphRefsColumn(props: {
             <Input
               type="search"
               size="compact"
-              aria-label={gt("Filter refs")}
-              placeholder={gt("Filter refs")}
+              aria-label={gt`Filter refs`}
+              placeholder={gt`Filter refs`}
               value={filter}
               onChange={(event) => setFilter(event.target.value)}
             />
           </div>
           <Section
-            title={gt("Worktrees")}
+            title={gt`Worktrees`}
             count={lists.worktrees.length}
             open={isOpen("worktrees")}
             onToggle={() => toggle("worktrees")}
@@ -299,7 +299,7 @@ export const GitGraphRefsColumn = memo(function GitGraphRefsColumn(props: {
               />
             ))}
           </Section>
-          <Section title={gt("Local branches")} {...sectionProps("local")}>
+          <Section title={gt`Local branches`} {...sectionProps("local")}>
             {lists.local.slice(0, limitOf("local")).map((branch) => (
               <LocalBranchRow
                 key={branch.name}
@@ -310,7 +310,7 @@ export const GitGraphRefsColumn = memo(function GitGraphRefsColumn(props: {
               />
             ))}
           </Section>
-          <Section title={gt("Remote branches")} {...sectionProps("remote")}>
+          <Section title={gt`Remote branches`} {...sectionProps("remote")}>
             {lists.remote.slice(0, limitOf("remote")).map((branch) => (
               <PlainRefRow
                 key={branch.name}
@@ -321,7 +321,7 @@ export const GitGraphRefsColumn = memo(function GitGraphRefsColumn(props: {
               />
             ))}
           </Section>
-          <Section title={gt("Tags")} {...sectionProps("tags")}>
+          <Section title={gt`Tags`} {...sectionProps("tags")}>
             {lists.tags.slice(0, limitOf("tags")).map((tag) => (
               <PlainRefRow
                 key={tag.name}
@@ -343,7 +343,7 @@ export const GitGraphRefsColumn = memo(function GitGraphRefsColumn(props: {
         maxSize={maxWidth}
         ariaMax={WIDTH_MAX}
         growDirection={1}
-        label={gt("Resize refs column")}
+        label={gt`Resize refs column`}
         onSizeChange={setWidth}
         className="-right-[3px]"
       />

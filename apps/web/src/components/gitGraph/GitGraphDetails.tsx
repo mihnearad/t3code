@@ -1,7 +1,7 @@
 import type { EnvironmentId, ScopedThreadRef, VcsCommitDetailsResult } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
 import { Check, Copy, FileDiff, File as FileIcon } from "lucide-react";
-import { T, useGT } from "gt-react";
+import { part, plural, T, useGT } from "gt-react";
 import { useRef, useState, type ReactNode } from "react";
 
 import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
@@ -31,7 +31,7 @@ import {
 } from "./gitGraph.logic";
 
 function openCommitInDiff(threadRef: ScopedThreadRef, sha: string) {
-  useDiffPanelStore.getState().selectCommit(threadRef, sha);
+  useDiffPanelStore.getState().selectCommit(threadRef, sha, null);
   useRightPanelStore.getState().open(threadRef, "diff");
 }
 
@@ -127,7 +127,7 @@ function DetailsShell(props: { layout: "column" | "card"; children: ReactNode })
           maxSize={maxColumnWidth}
           ariaMax={COLUMN_WIDTH_MAX}
           growDirection={-1}
-          label={gt("Resize commit details")}
+          label={gt`Resize commit details`}
           onSizeChange={setWidth}
           className="-left-[3px]"
         />
@@ -148,7 +148,7 @@ function DetailsShell(props: { layout: "column" | "card"; children: ReactNode })
         minSize={CARD_HEIGHT_MIN}
         maxSize={maxCardHeight}
         growDirection={-1}
-        label={gt("Resize details")}
+        label={gt`Resize details`}
         onSizeChange={setHeight}
       />
       {body}
@@ -187,9 +187,9 @@ export function GitGraphDetails(props: {
           <T>Uncommitted changes</T>
         </div>
         <dl className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
-          <Field label={gt("Folder")}>{pathBasename(worktree.path)}</Field>
-          <Field label={gt("Files")}>{worktree.changedFiles}</Field>
-          <Field label={gt("Based on")}>
+          <Field label={gt`Folder`}>{pathBasename(worktree.path)}</Field>
+          <Field label={gt`Files`}>{worktree.changedFiles}</Field>
+          <Field label={gt`Based on`}>
             <span className="font-mono">{worktree.sha?.slice(0, 7)}</span>
           </Field>
         </dl>
@@ -221,10 +221,10 @@ export function GitGraphDetails(props: {
       <RefBadges row={row} />
       <div className="text-sm font-medium text-foreground">{subject}</div>
       <dl className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
-        <Field label={gt("Commit")}>
+        <Field label={gt`Commit`}>
           <span className="font-mono">{sha}</span>
         </Field>
-        <Field label={gt("Parents")}>
+        <Field label={gt`Parents`}>
           {parents.length === 0 ? (
             <T>None</T>
           ) : (
@@ -233,12 +233,10 @@ export function GitGraphDetails(props: {
             </span>
           )}
         </Field>
-        <Field label={gt("Author")}>{details?.authorName ?? commit.authorName}</Field>
-        <Field label={gt("Date")}>
-          {formatCommitDate(details?.authoredAt ?? commit.authoredAt)}
-        </Field>
+        <Field label={gt`Author`}>{details?.authorName ?? commit.authorName}</Field>
+        <Field label={gt`Date`}>{formatCommitDate(details?.authoredAt ?? commit.authoredAt)}</Field>
         {row.refs.length > 0 ? (
-          <Field label={gt("On")}>{row.refs.map(refBadgeLabel).join(", ")}</Field>
+          <Field label={gt`On`}>{row.refs.map(refBadgeLabel).join(", ")}</Field>
         ) : null}
       </dl>
       <div className="flex flex-wrap gap-2">
@@ -280,16 +278,20 @@ export function GitGraphDetails(props: {
             <div className="flex items-center justify-between text-xs">
               <span className="font-medium text-foreground">
                 {loaded.filesTruncated
-                  ? gt(
-                      "{count, plural, one {{count} changed file (truncated)} other {{count} changed files (truncated)}}",
+                  ? gt`${plural(
                       { count: loaded.files.length },
-                    )
-                  : gt(
-                      "{count, plural, one {{count} changed file} other {{count} changed files}}",
                       {
-                        count: loaded.files.length,
+                        one: part`${{ count: loaded.files.length }} changed file (truncated)`,
+                        other: part`${{ count: loaded.files.length }} changed files (truncated)`,
                       },
-                    )}
+                    )}`
+                  : gt`${plural(
+                      { count: loaded.files.length },
+                      {
+                        one: part`${{ count: loaded.files.length }} changed file`,
+                        other: part`${{ count: loaded.files.length }} changed files`,
+                      },
+                    )}`}
               </span>
               <span className="font-mono tabular-nums">
                 <span className="text-diff-addition-foreground">

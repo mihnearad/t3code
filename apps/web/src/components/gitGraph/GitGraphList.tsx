@@ -144,7 +144,7 @@ const GitGraphRowView = memo(function GitGraphRowView(props: {
     return (
       <button
         type="button"
-        aria-label={gt("Expand {count} commits", { count: collapsed.count })}
+        aria-label={gt`Expand ${{ count: collapsed.count }} commits`}
         onClick={() => props.onExpand(row.key)}
         style={{ gridTemplateColumns: columns, height: ROW_HEIGHT }}
         className="grid w-full cursor-pointer items-center gap-2 rounded-sm text-left text-xs text-muted-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
@@ -162,7 +162,7 @@ const GitGraphRowView = memo(function GitGraphRowView(props: {
     );
   }
   const uncommitted = worktree !== null;
-  const subject = uncommitted ? gt("Uncommitted changes") : (commit?.subject ?? "");
+  const subject = uncommitted ? gt`Uncommitted changes` : (commit?.subject ?? "");
   const maxBadges = compact ? MAX_ROW_BADGES_NARROW : MAX_ROW_BADGES_WIDE;
   const visibleRefs = row.refs.slice(0, maxBadges);
   const hiddenRefs = row.refs.slice(maxBadges);
@@ -308,10 +308,10 @@ export function GitGraphList(props: {
                 onClick={props.onLoadMore}
               >
                 {props.loadMoreError
-                  ? gt("Retry")
+                  ? gt`Retry`
                   : props.loadingMore
-                    ? gt("Loading older commits")
-                    : gt("Load older commits")}
+                    ? gt`Loading older commits`
+                    : gt`Load older commits`}
               </Button>
             </div>
           ) : null

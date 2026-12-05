@@ -15,7 +15,7 @@ import { m } from "~/i18n/messages";
 import { useLocalStorage } from "~/hooks/useLocalStorage";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { observeResize } from "~/lib/observeResize";
-import { revisionedQuery } from "~/state/revisionedQuery";
+import { revisionedQuery } from "@t3tools/client-runtime/state/revisionedQuery";
 import { useProject, useQuietThreadShell, useQuietThreadShells } from "~/state/entities";
 import { gitGraphEnvironment, gitGraphPages } from "~/state/gitGraph";
 import { formatEnvironmentQueryError, useEnvironmentQuery } from "~/state/query";
@@ -261,8 +261,8 @@ function GitGraphSurface(props: {
     return (
       <div ref={rootRef} className="flex h-full min-h-0 flex-col">
         <GraphEmpty
-          title={gt("Not a Git repository")}
-          description={gt("The Git graph needs a project that is a Git repository.")}
+          title={gt`Not a Git repository`}
+          description={gt`The Git graph needs a project that is a Git repository.`}
         />
       </div>
     );
@@ -272,7 +272,7 @@ function GitGraphSurface(props: {
     firstResult === undefined || (firstResult._tag === "Initial" && firstError === null);
   const body = firstError ? (
     <GraphEmpty
-      title={gt("Could not load the graph")}
+      title={gt`Could not load the graph`}
       description={firstError}
       action={
         <Button variant="outline" size="xs" onClick={retry}>
@@ -286,13 +286,13 @@ function GitGraphSurface(props: {
     <GraphEmpty
       title={
         allCommits.length === 0 && term === "" && ref === undefined
-          ? gt("No commits yet")
-          : gt("No matching commits")
+          ? gt`No commits yet`
+          : gt`No matching commits`
       }
       description={
         allCommits.length === 0 && term === "" && ref === undefined
-          ? gt("Commit something and it appears here.")
-          : gt("Change the branch, author or search to see more.")
+          ? gt`Commit something and it appears here.`
+          : gt`Change the branch, author or search to see more.`
       }
     />
   ) : (
@@ -390,8 +390,8 @@ export default function GitGraphPanel(props: {
   if (!props.visible || thread === null || cwd === null) {
     return (
       <GraphEmpty
-        title={gt("Git graph unavailable")}
-        description={gt("Open a thread in a project to see its repository.")}
+        title={gt`Git graph unavailable`}
+        description={gt`Open a thread in a project to see its repository.`}
       />
     );
   }

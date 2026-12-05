@@ -108,11 +108,11 @@ function RefreshFilesButton(props: { isPending: boolean; onRefresh: () => void }
           type="button"
           variant="ghost"
           size="icon-xs"
-          aria-label={gt("Refresh workspace files")}
+          aria-label={gt`Refresh workspace files`}
           onClick={props.onRefresh}
         />
       }
-      label={props.isPending ? gt("Refreshing…") : gt("Refresh files")}
+      label={props.isPending ? gt`Refreshing…` : gt`Refresh files`}
     >
       <RefreshIcon refreshing={props.isPending} />
     </SharedTooltipTrigger>
@@ -142,7 +142,7 @@ function FileSearchField({
         size="sm"
         value={props.value}
         aria-label={props.ariaLabel}
-        placeholder={gt("Search files")}
+        placeholder={gt`Search files`}
         data-workspace-focus-default
         spellCheck={false}
         onChange={(event) => props.onValueChange(event.target.value)}
@@ -274,14 +274,8 @@ export default function FileBrowserPanel({
     const confirmed =
       (await requestConfirmDialog(
         isDirectory
-          ? gt(
-              'Delete "{name}"?\nThe folder and everything in it will be deleted permanently from {path}. This cannot be undone.',
-              { name, path: relativePath },
-            )
-          : gt(
-              'Delete "{name}"?\nThe file will be deleted permanently from {path}. This cannot be undone.',
-              { name, path: relativePath },
-            ),
+          ? gt`Delete "${{ name }}"?\nThe folder and everything in it will be deleted permanently from ${{ path: relativePath }}. This cannot be undone.`
+          : gt`Delete "${{ name }}"?\nThe file will be deleted permanently from ${{ path: relativePath }}. This cannot be undone.`,
         { variant: "destructive" },
       )) ?? false;
     if (!confirmed) return;
@@ -290,14 +284,14 @@ export default function FileBrowserPanel({
       if (!("interrupted" in result)) {
         toastManager.add({
           type: "error",
-          title: gt("Unable to delete {name}", { name }),
+          title: gt`Unable to delete ${{ name }}`,
           description: result.message,
         });
       }
       return;
     }
     await load(parentWorkspacePath(relativePath), true);
-    toastManager.add({ type: "success", title: gt("Deleted {name}", { name }) });
+    toastManager.add({ type: "success", title: gt`Deleted ${{ name }}` });
   };
   const canDropEntries = useStableCallback(() => canCreateEntries);
   const runTreeMoves = async (moves: readonly FileTreeMove[]) => {
@@ -307,7 +301,7 @@ export default function FileBrowserPanel({
       else if (!("interrupted" in result)) {
         toastManager.add({
           type: "error",
-          title: gt("Unable to move {path}", { path: move.fromPath }),
+          title: gt`Unable to move ${{ path: move.fromPath }}`,
           description: result.message,
         });
       }
@@ -400,20 +394,20 @@ export default function FileBrowserPanel({
       void settlePromise(async () => {
         const clicked = await api.contextMenu.show(
           [
-            ...(canOpenPreview ? [{ id: "open-preview", label: gt("Open preview") }] : []),
+            ...(canOpenPreview ? [{ id: "open-preview", label: gt`Open preview` }] : []),
             ...fileMenuItems,
             ...(isDirectory
               ? []
-              : [{ id: "download", label: gt("Download", { $context: "verb, saves a file" }) }]),
-            { id: "copy-path", label: gt("Copy path") },
-            { id: "copy-mention", label: gt("Copy mention") },
-            { id: "add-to-chat", label: gt("Add to chat") },
+              : [{ id: "download", label: gt({ context: "verb, saves a file" })`Download` }]),
+            { id: "copy-path", label: gt`Copy path` },
+            { id: "copy-mention", label: gt`Copy mention` },
+            { id: "add-to-chat", label: gt`Add to chat` },
             ...(canCreateEntries
               ? [
-                  { id: "new-file", label: gt("New file…"), separatorBefore: true },
-                  { id: "new-folder", label: gt("New folder…") },
-                  { id: "rename", label: gt("Rename…") },
-                  { id: "delete", label: gt("Delete…"), destructive: true },
+                  { id: "new-file", label: gt`New file…`, separatorBefore: true },
+                  { id: "new-folder", label: gt`New folder…` },
+                  { id: "rename", label: gt`Rename…` },
+                  { id: "delete", label: gt`Delete…`, destructive: true },
                 ]
               : []),
           ],
@@ -462,8 +456,8 @@ export default function FileBrowserPanel({
           } catch (error) {
             toastManager.add({
               type: "error",
-              title: copyingPath ? gt("Failed to copy path") : gt("Failed to copy mention"),
-              description: thrownErrorMessage(error, m) ?? gt("An error occurred."),
+              title: copyingPath ? gt`Failed to copy path` : gt`Failed to copy mention`,
+              description: thrownErrorMessage(error, m) ?? gt`An error occurred.`,
             });
           }
           return;
@@ -473,8 +467,8 @@ export default function FileBrowserPanel({
           if (!composer) {
             toastManager.add({
               type: "error",
-              title: gt("Unable to add to chat"),
-              description: gt("Open a chat for this project and try again."),
+              title: gt`Unable to add to chat`,
+              description: gt`Open a chat for this project and try again.`,
             });
             return;
           }
@@ -482,8 +476,8 @@ export default function FileBrowserPanel({
           if (!inserted) {
             toastManager.add({
               type: "error",
-              title: gt("Unable to add to chat"),
-              description: gt("The chat isn't ready to accept input right now."),
+              title: gt`Unable to add to chat`,
+              description: gt`The chat isn't ready to accept input right now.`,
             });
           }
         }
@@ -513,7 +507,7 @@ export default function FileBrowserPanel({
       canDrop: () => canDropEntries(),
       onDropComplete: (event) => handleTreeDrop(event.draggedPaths, event.target),
       onDropError: (message) =>
-        toastManager.add({ type: "error", title: gt("Unable to move"), description: message }),
+        toastManager.add({ type: "error", title: gt`Unable to move`, description: message }),
     },
     density: "compact",
     fileTreeSearchMode: "hide-non-matches",
@@ -540,7 +534,7 @@ export default function FileBrowserPanel({
       // Pierre calls this for the rows it renders, which is the only sign of what is on screen.
       revalidateDirectory(open ? path : path.slice(0, Math.max(0, path.lastIndexOf("/"))));
       return open && loadingDirectoriesRef.current.has(path)
-        ? { icon: "t3-tree-icon-loading", title: gt("Loading…") }
+        ? { icon: "t3-tree-icon-loading", title: gt`Loading…` }
         : null;
     },
     search: false,
@@ -818,6 +812,7 @@ export default function FileBrowserPanel({
     <div
       className="relative flex min-h-0 flex-1 flex-col bg-background data-root-drop:ring-2 data-root-drop:ring-primary/50 data-root-drop:ring-inset data-drop-label:after:pointer-events-none data-drop-label:after:absolute data-drop-label:after:inset-x-2 data-drop-label:after:bottom-2 data-drop-label:after:truncate data-drop-label:after:rounded-md data-drop-label:after:bg-primary data-drop-label:after:px-2 data-drop-label:after:py-1 data-drop-label:after:text-xs data-drop-label:after:text-primary-foreground data-drop-label:after:content-[attr(data-drop-label)]"
       data-file-browser-panel={`${environmentId}:${cwd}`}
+      data-panel-find-responder={answersPanelFind ? "" : undefined}
       // Capture runs before the tree's shadow-internal row handler opens the menu.
       onContextMenuCapture={(event) => {
         contextMenuPointerRef.current = {
@@ -903,7 +898,7 @@ export default function FileBrowserPanel({
         <FileSearchField
           ref={searchInputRef}
           name="project-files-search"
-          ariaLabel={gt("Search {projectName} files", { projectName })}
+          ariaLabel={gt`Search ${{ projectName }} files`}
           value={search.value}
           onValueChange={handleSearchValueChange}
           onClose={closeSearch}
@@ -917,16 +912,16 @@ export default function FileBrowserPanel({
                 variant="ghost"
                 aria-label={
                   expandAll || allDirectoriesExpanded
-                    ? gt("Collapse all folders")
-                    : gt("Expand all folders")
+                    ? gt`Collapse all folders`
+                    : gt`Expand all folders`
                 }
                 onClick={toggleAllDirectories}
               />
             }
             label={
               expandAll || allDirectoriesExpanded
-                ? gt("Collapse all folders")
-                : gt("Expand all folders")
+                ? gt`Collapse all folders`
+                : gt`Expand all folders`
             }
           >
             {allDirectoriesExpanded ? (
@@ -956,7 +951,7 @@ export default function FileBrowserPanel({
           onClick={handleRefresh}
           className="p-4 text-left text-xs leading-relaxed text-destructive"
         >
-          {gt("{error} Click to retry.", { error: error ?? pathSearch.error })}
+          {gt`${{ error: error ?? pathSearch.error }} Click to retry.`}
         </button>
       ) : null}
       {query.trim() && pathSearch.truncated && !pathSearch.isPending ? (
@@ -985,7 +980,7 @@ export default function FileBrowserPanel({
       ) : (
         <FileTree
           model={model}
-          aria-label={gt("{projectName} files", { projectName })}
+          aria-label={gt`${{ projectName }} files`}
           className="min-h-0 flex-1 overflow-hidden"
           onClickCapture={(event) => {
             if (

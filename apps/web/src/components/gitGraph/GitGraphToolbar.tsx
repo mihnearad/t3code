@@ -1,4 +1,4 @@
-import { T, useGT } from "gt-react";
+import { part, plural, T, useGT } from "gt-react";
 import {
   ChevronsDownUp,
   ChevronsUpDown,
@@ -91,19 +91,24 @@ export function GitGraphToolbar(props: {
 }) {
   const gt = useGT();
   const { wide } = props;
+  const worktreeCount = props.worktreePaths.length;
   const allLabel =
     !wide && props.worktreePaths.length > 0
-      ? gt("All branches · {count, plural, one {{count} worktree} other {{count} worktrees}}", {
-          count: props.worktreePaths.length,
-        })
-      : gt("All branches");
+      ? gt`All branches · ${plural(
+          { count: worktreeCount },
+          {
+            one: part`${{ count: worktreeCount }} worktree`,
+            other: part`${{ count: worktreeCount }} worktrees`,
+          },
+        )}`
+      : gt`All branches`;
   const branchItems = [
     { value: ALL_BRANCHES, label: allLabel },
-    { value: CURRENT_BRANCH, label: gt("Current branch") },
+    { value: CURRENT_BRANCH, label: gt`Current branch` },
     ...props.localBranches.map((name) => ({ value: name, label: name })),
   ];
   const authorItems = [
-    { value: ANY_AUTHOR, label: gt("Any author") },
+    { value: ANY_AUTHOR, label: gt`Any author` },
     ...props.authors.map((name) => ({ value: name, label: name })),
   ];
   return (
@@ -119,7 +124,7 @@ export function GitGraphToolbar(props: {
           else props.onBranchChange(value);
         }}
       >
-        <SelectTrigger size="sm" aria-label={gt("Branches")} className="w-auto min-w-0 max-w-56">
+        <SelectTrigger size="sm" aria-label={gt`Branches`} className="w-auto min-w-0 max-w-56">
           <SelectValue />
         </SelectTrigger>
         <SelectPopup alignItemWithTrigger={false}>
@@ -155,7 +160,7 @@ export function GitGraphToolbar(props: {
             props.onAuthorChange(value === null || value === ANY_AUTHOR ? null : value)
           }
         >
-          <SelectTrigger size="sm" aria-label={gt("Author")} className="w-auto min-w-0 max-w-44">
+          <SelectTrigger size="sm" aria-label={gt`Author`} className="w-auto min-w-0 max-w-44">
             <SelectValue />
           </SelectTrigger>
           <SelectPopup alignItemWithTrigger={false}>
@@ -170,8 +175,8 @@ export function GitGraphToolbar(props: {
       <Input
         type="search"
         size="compact"
-        aria-label={gt("Search message or hash")}
-        placeholder={gt("Search message or hash")}
+        aria-label={gt`Search message or hash`}
+        placeholder={gt`Search message or hash`}
         value={props.search}
         onChange={(event) => props.onSearchChange(event.target.value)}
         className="min-w-32 flex-1"
@@ -180,19 +185,19 @@ export function GitGraphToolbar(props: {
         <>
           <ToolbarIconToggle
             icon={GitCommitVertical}
-            label={gt("First parent only")}
+            label={gt`First parent only`}
             pressed={props.firstParent}
             onPressedChange={props.onFirstParentChange}
           />
           <ToolbarIconToggle
             icon={Cloud}
-            label={gt("All remote branches")}
+            label={gt`All remote branches`}
             pressed={props.allRemoteBranches}
             onPressedChange={props.onAllRemoteBranchesChange}
           />
           <ToolbarIconToggle
             icon={ChevronsDownUp}
-            label={gt("Collapse linear branches")}
+            label={gt`Collapse linear branches`}
             pressed={props.collapseLinear}
             onPressedChange={props.onCollapseLinearChange}
           />
@@ -203,7 +208,7 @@ export function GitGraphToolbar(props: {
                   <Button
                     variant="ghost-muted"
                     size="icon-xs"
-                    aria-label={gt("Expand all")}
+                    aria-label={gt`Expand all`}
                     onClick={props.onExpandAll}
                   />
                 }
@@ -219,7 +224,7 @@ export function GitGraphToolbar(props: {
       ) : (
         <Menu>
           <MenuTrigger
-            render={<Button variant="ghost-muted" size="icon-xs" aria-label={gt("More filters")} />}
+            render={<Button variant="ghost-muted" size="icon-xs" aria-label={gt`More filters`} />}
           >
             <Ellipsis />
           </MenuTrigger>
@@ -269,9 +274,13 @@ export function GitGraphToolbar(props: {
         </Menu>
       )}
       <span className="ms-auto shrink-0 text-xs text-muted-foreground tabular-nums">
-        {gt("{count, plural, one {{count} commit} other {{count} commits}} loaded", {
-          count: props.loadedCount,
-        })}
+        {gt`${plural(
+          { count: props.loadedCount },
+          {
+            one: part`${{ count: props.loadedCount }} commit`,
+            other: part`${{ count: props.loadedCount }} commits`,
+          },
+        )} loaded`}
       </span>
     </div>
   );

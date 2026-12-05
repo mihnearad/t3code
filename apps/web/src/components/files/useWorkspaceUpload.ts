@@ -10,7 +10,7 @@ import {
   type AtomCommandResult,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import { msg } from "gt-react";
+import { msg, part, plural } from "gt-react";
 import { useRef, useState } from "react";
 
 import { toastManager } from "~/components/ui/toast";
@@ -65,7 +65,7 @@ function postBytes(
       else if (xhr.status === 409) resolve("exists");
       else {
         const message =
-          xhr.responseText.trim() || m(msg("Upload rejected ({status})."), { status: xhr.status });
+          xhr.responseText.trim() || m(msg`Upload rejected (${{ status: xhr.status }}).`);
         reject(
           xhr.status >= 500 || xhr.status === 404 || xhr.status === 408 || xhr.status === 429
             ? transientError(message)
@@ -117,14 +117,13 @@ interface UploadBatch {
 
 // Kept outside the hook: the React Compiler does not compile the counters this loop updates.
 export async function runUploadBatch(batch: UploadBatch) {
-  const failures = batch.skipped.map((path) => m(msg("{path}: skipped"), { path }));
+  const failures = batch.skipped.map((path) => m(msg`${{ path }}: skipped`));
   const tooLarge = batch.files.filter((dropped) => dropped.file.size > PROJECT_UPLOAD_MAX_BYTES);
   for (const dropped of tooLarge) {
     failures.push(
-      m(msg("{path}: larger than {size}"), {
-        path: dropped.relativePath,
-        size: formatAttachmentSize(PROJECT_UPLOAD_MAX_BYTES),
-      }),
+      m(
+        msg`${{ path: dropped.relativePath }}: larger than ${{ size: formatAttachmentSize(PROJECT_UPLOAD_MAX_BYTES, m, undefined) }}`,
+      ),
     );
   }
   const files = batch.files.filter((dropped) => !tooLarge.includes(dropped));
@@ -216,7 +215,7 @@ export async function runUploadBatch(batch: UploadBatch) {
         } catch (error) {
           if (batch.isCancelled()) break;
           failures.push(
-            m(msg("{path}: {error}"), { path: dropped.relativePath, error: describeError(error) }),
+            m(msg`${{ path: dropped.relativePath }}: ${{ error: describeError(error) }}`),
           );
         } finally {
           inFlightBytes.delete(dropped);
@@ -235,21 +234,27 @@ export async function runUploadBatch(batch: UploadBatch) {
       const listed = existing.slice(0, 8).map((dropped) => dropped.relativePath);
       const more =
         existing.length > listed.length
-          ? m(msg("\n…and {count} more"), { count: existing.length - listed.length })
+          ? m(msg`\n…and ${{ count: existing.length - listed.length }} more`)
           : "";
+      const existingCount = existing.length;
       const count = m(
-        msg("{count, plural, one {{count} existing file} other {{count} existing files}}"),
-        { count: existing.length },
+        msg`${plural(
+          { count: existingCount },
+          {
+            one: part`${{ count: existingCount }} existing file`,
+            other: part`${{ count: existingCount }} existing files`,
+          },
+        )}`,
       );
       const replace =
         (await requestConfirmDialog(
-          m(msg("Replace {count}?\n{list}{more}"), { count, list: listed.join("\n"), more }),
+          m(msg`Replace ${{ count }}?\n${{ list: listed.join("\n") }}${{ more }}`),
           { variant: "destructive" },
         )) ?? false;
       if (replace) await uploadAll(existing, true);
       else {
         for (const dropped of existing)
-          failures.push(m(msg("{path}: kept existing"), { path: dropped.relativePath }));
+          failures.push(m(msg`${{ path: dropped.relativePath }}: kept existing`));
       }
     }
   } finally {
@@ -262,20 +267,23 @@ export async function runUploadBatch(batch: UploadBatch) {
     toastManager.add({
       type: "warning",
       title: m(msg("Upload cancelled")),
-      description: m(msg("{uploaded} of {attempted} files uploaded."), { uploaded, attempted }),
+      description: m(msg`${{ uploaded }} of ${{ attempted }} files uploaded.`),
     });
   } else if (failures.length > 0) {
     toastManager.add({
       type: uploaded > 0 ? "warning" : "error",
-      title: m(msg("Uploaded {uploaded} of {attempted} files"), { uploaded, attempted }),
+      title: m(msg`Uploaded ${{ uploaded }} of ${{ attempted }} files`),
       description: failures.slice(0, 6).join("\n") + (failures.length > 6 ? "\n…" : ""),
     });
   } else if (uploaded > 0) {
     toastManager.add({
       type: "success",
-      title: m(msg("{uploaded, plural, =1 {File uploaded} other {{uploaded} files uploaded}}"), {
-        uploaded,
-      }),
+      title: m(
+        msg`${plural(
+          { uploaded },
+          { "=1": "File uploaded", other: part`${{ uploaded }} files uploaded` },
+        )}`,
+      ),
       description: batch.folderPath ? `${batch.folderPath}/` : m(msg("Project root")),
     });
   }
