@@ -15,6 +15,7 @@ import {
   usageLimitBlockedRun,
 } from "@t3tools/shared/orchestrationV2ThreadError";
 import { threadIssueKeysEqual } from "@t3tools/contracts";
+import { isAutoTitleTurn, threadAcceptsAutoTitle } from "./autoTitleRegeneration.ts";
 import { canonicalizeGitCafePullRequestUrl } from "@t3tools/source-control-definitions/registry";
 import { threadPullRequestsOf } from "../sourceControl/threadPullRequests.ts";
 import {
@@ -18110,6 +18111,30 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       ),
     );
   });
+
+  // rad fork: regenerate the title every N completed runs through the manual action's command.
+  const regenerateTitleEveryTurns = Effect.fn("Orchestrator.regenerateTitleEveryTurns")(function* (
+    threadId: ThreadId,
+    runId: RunId,
+  ) {
+    const every = (yield* serverSettings.getSettings.pipe(Effect.orDie))
+      .threadTitleRegenerateEveryTurns;
+    if (every <= 0) return;
+    const { runs } = yield* projectionStore.getThreadRecords(threadId, ["runs"], {
+      runStatuses: ["completed"],
+    });
+    if (!isAutoTitleTurn(every, runs.length)) return;
+    const thread = yield* projectionStore.getThread(threadId);
+    const messageCount = yield* projectionStore.getMessageCount(threadId);
+    if (!threadAcceptsAutoTitle(thread, messageCount)) return;
+    yield* dispatchWithReceiptEffect({
+      type: "thread.metadata.update",
+      commandId: CommandId.make(`command:auto-title:${runId}`),
+      threadId,
+      regenerateTitle: true,
+    });
+  });
+
   const handleRunUpdate = Effect.fn("Orchestrator.handleRunUpdate")(
     function* (stored: OrchestrationV2StoredEvent, afterCaptureFailure = false) {
       if (stored.event.type !== "run.updated") return;
@@ -18179,6 +18204,15 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
               Effect.logWarning("Failed to start the next queued V2 run", { threadId, cause }),
             ),
           );
+        if (run.status === "completed") {
+          yield* threadDispatch
+            .withLock(threadId, regenerateTitleEveryTurns(threadId, run.id))
+            .pipe(
+              Effect.catchCause((cause) =>
+                Effect.logWarning("Failed to regenerate a thread title", { threadId, cause }),
+              ),
+            );
+        }
       }
       yield* updateDelegatedParentTask(threadId, run.id);
     },

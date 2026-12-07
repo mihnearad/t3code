@@ -1433,6 +1433,10 @@ export const CloudSpeechCredentials = Schema.Struct({
   openrouter: CloudSpeechCredential,
 });
 
+export const ThreadTitleRegenerateEveryTurns = Schema.Int.check(
+  Schema.isBetween({ minimum: 0, maximum: 1000 }),
+);
+
 export const ServerSettings = Schema.Struct({
   // Null means unmigrated; empty is authoritative and must not resurrect cleared preferences.
   favorites: Schema.NullOr(ModelFavorites).pipe(Schema.withDecodingDefault(Effect.succeed(null))),
@@ -1632,6 +1636,10 @@ export const ServerSettings = Schema.Struct({
     ),
   ),
   threadTitleInstructions: TrimmedString.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
+  // Regenerates a thread's title after every N completed runs; 0 is off. Each one is a text-generation call.
+  threadTitleRegenerateEveryTurns: ThreadTitleRegenerateEveryTurns.pipe(
+    Schema.withDecodingDefault(Effect.succeed(0)),
+  ),
   branchNamingMode: BranchNamingMode.pipe(
     Schema.withDecodingDefault(Effect.succeed("static" as const)),
   ),
@@ -2041,6 +2049,7 @@ export const ServerSettingsPatch = Schema.Struct({
   ghqCloneLayout: Schema.optionalKey(Schema.Boolean),
   textGenerationModelSelection: Schema.optionalKey(ModelSelectionPatch),
   threadTitleInstructions: Schema.optionalKey(TrimmedString),
+  threadTitleRegenerateEveryTurns: Schema.optionalKey(ThreadTitleRegenerateEveryTurns),
   branchNamingMode: Schema.optionalKey(BranchNamingMode),
   branchNamePrefix: Schema.optionalKey(TrimmedString),
   branchNameInstructions: Schema.optionalKey(TrimmedString),
