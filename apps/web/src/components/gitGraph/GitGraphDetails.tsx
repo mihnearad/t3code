@@ -5,6 +5,7 @@ import { part, plural, T, useGT } from "gt-react";
 import { useRef, useState, type ReactNode } from "react";
 
 import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
+import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { cn } from "~/lib/utils";
 import { useLocalStorage } from "~/hooks/useLocalStorage";
 import { useDiffPanelStore } from "~/diffPanelStore";
@@ -166,6 +167,7 @@ export function GitGraphDetails(props: {
 }) {
   const { row } = props;
   const gt = useGT();
+  const decimal = new Intl.NumberFormat(useFormattingLocale(), { maximumFractionDigits: 1 });
   const sha = row.commit?.sha ?? null;
   const detailsQuery = useEnvironmentQuery(
     sha === null
@@ -295,10 +297,12 @@ export function GitGraphDetails(props: {
               </span>
               <span className="font-mono tabular-nums">
                 <span className="text-diff-addition-foreground">
-                  +{formatCompactDiffCount(sum(loaded.files.map((file) => file.additions)))}
+                  +
+                  {formatCompactDiffCount(sum(loaded.files.map((file) => file.additions)), decimal)}
                 </span>{" "}
                 <span className="text-diff-deletion-foreground">
-                  -{formatCompactDiffCount(sum(loaded.files.map((file) => file.deletions)))}
+                  -
+                  {formatCompactDiffCount(sum(loaded.files.map((file) => file.deletions)), decimal)}
                 </span>
               </span>
             </div>
