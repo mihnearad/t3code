@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- exclusive create, hard links and no-follow opens are missing from Effect's FileSystem.
+// oxlint-disable effecttsgo/node-builtin-import -- exclusive create, hard links and no-follow opens are missing from Effect's FileSystem.
 import * as NodeFS from "node:fs";
 import * as NodeFSP from "node:fs/promises";
 
