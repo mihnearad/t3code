@@ -5,13 +5,12 @@ import { GIT_GRAPH_PAGE_SIZE } from "@t3tools/client-runtime/state/git-graph";
 import type { ScopedThreadRef, VcsRepositoryWorktree } from "@t3tools/contracts";
 import { useDebouncedValue } from "@tanstack/react-pacer";
 import { GitGraph } from "lucide-react";
-import { msg, T, useGT } from "gt-react";
+import { msg, T, useGT, useMessages } from "gt-react";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { AsyncResult } from "effect/reactivity";
 import { useContext, useLayoutEffect, useRef, useState } from "react";
 
-import { m } from "~/i18n/messages";
 import { useLocalStorage } from "~/hooks/useLocalStorage";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { observeResize } from "~/lib/observeResize";
@@ -104,6 +103,7 @@ function GitGraphSurface(props: {
   const environmentId = threadRef.environmentId;
   const registry = useContext(RegistryContext);
   const gt = useGT();
+  const m = useMessages();
   const { ref: rootRef, wide } = useSurfaceWide();
   const listRef = useRef<LegendListRef>(null);
 
@@ -175,11 +175,11 @@ function GitGraphSurface(props: {
   const lastValue = pageValues[lastIndex] ?? null;
   const firstError =
     firstResult?._tag === "Failure" && Option.isNone(AsyncResult.value(firstResult))
-      ? formatEnvironmentQueryError(firstResult.cause)
+      ? formatEnvironmentQueryError(firstResult.cause, m)
       : null;
   const loadMoreError =
     lastIndex > 0 && lastResult?._tag === "Failure" && Option.isNone(AsyncResult.value(lastResult))
-      ? formatEnvironmentQueryError(lastResult.cause)
+      ? formatEnvironmentQueryError(lastResult.cause, m)
       : null;
   // Only a page with no value yet; a refetch of a loaded page keeps its rows on screen.
   const loadingMore = lastIndex > 0 && lastResult?._tag === "Initial";

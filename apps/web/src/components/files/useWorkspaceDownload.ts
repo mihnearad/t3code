@@ -6,10 +6,9 @@ import {
   type AtomCommandResult,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import { msg } from "gt-react";
+import { getMessages, msg } from "gt-react";
 
 import { toastManager } from "~/components/ui/toast";
-import { m } from "~/i18n/messages";
 import { assetEnvironment } from "~/state/assets";
 import { readPreparedConnection } from "~/state/session";
 import { useAtomQueryRunner } from "~/state/use-atom-query-runner";
@@ -57,6 +56,7 @@ async function fetchWorkspaceFile(input: {
     },
   });
   if (issued._tag !== "Success") throw squashAtomCommandFailure(issued);
+  const m = await getMessages();
   const connection = readPreparedConnection(input.environmentId);
   const url = connection ? resolveAssetUrl(connection.httpBaseUrl, issued.value.relativeUrl) : null;
   if (!url) throw new Error(m(msg("Reconnect to the environment and try again.")));
@@ -72,6 +72,7 @@ async function downloadWorkspaceFile(
   path: string,
   createUrl: CreateAssetUrl,
 ) {
+  const m = await getMessages();
   const name = path.slice(Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\")) + 1);
   const controller = new AbortController();
   const toastId = toastManager.add({

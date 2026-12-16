@@ -47,6 +47,13 @@ import { isUploadPartFilePath } from "./UploadPartFile.ts";
 const requireForFff = NodeModule.createRequire(import.meta.url);
 const { FileFinder } = requireForFff("@ff-labs/fff-node") as typeof import("@ff-labs/fff-node");
 
+export const FileFinderCreate = Context.Reference<(typeof FileFinder)["create"]>(
+  "t3/workspace/WorkspaceSearchIndex/FileFinderCreate",
+  {
+    defaultValue: () => (options) => FileFinder.create(options),
+  },
+);
+
 // A glob intersects existing extension constraints; fff ORs bare `*.ext` constraints together.
 const IMAGE_SEARCH_CONSTRAINT = `**/*.{${PROJECT_FAVICON_EXTENSIONS.map((extension) =>
   extension.slice(1).replace(/[a-z]/g, (letter) => `[${letter}${letter.toUpperCase()}]`),
@@ -220,10 +227,14 @@ function mapFileSearchResult(
   hostIsWindows: boolean,
   imageOnly = false,
 ): ProjectSearchEntriesResult {
-  const entries = result.items.flatMap((item) => {
+  const entries: ProjectEntry[] = [];
+  // One entry past the limit is enough to report `truncated`.
+  for (const item of result.items) {
     const entry = toFileEntry(item, hostIsWindows);
-    return entry && (!imageOnly || isProjectFaviconPath(entry.path)) ? [entry] : [];
-  });
+    if (!entry || (imageOnly && !isProjectFaviconPath(entry.path))) continue;
+    entries.push(entry);
+    if (entries.length > limit) break;
+  }
   return {
     entries: entries.slice(0, limit),
     truncated: entries.length > limit || result.totalMatched > result.items.length,
@@ -376,7 +387,7 @@ const REGEX_WORD_BRANCH = /^(?:[\p{Letter}\p{Mark}\p{Number}_]\+?)+$/u;
 function simplifyWholeWordRegex(query: string): string | undefined {
   const branches = query.split("|").filter((branch) => !REGEX_ASSERTIONS_ONLY.test(branch));
   if (branches.length > 1 && branches.every((branch) => BARE_WORD.test(branch))) {
-    // fff picks the first alternative before the whole-word filter can reject a prefix.
+    // git grep and fff pick the first alternative before the whole-word check rejects a prefix.
     return branches.sort((left, right) => right.length - left.length).join("|");
   }
   return branches.every((branch) => REGEX_WORD_BRANCH.test(branch))
@@ -1044,7 +1055,7 @@ function isIgnoredPath(
 ): boolean {
   const posixPath = trimDirectorySeparator(toPosixPath(relativePath, hostIsWindows));
   // fff skips `.git` folders but indexes the `.git` file of a linked worktree or submodule.
-  if (posixPath.split("/").includes(".git")) return true;
+  if (/(?:^|\/)\.git(?:\/|$)/.test(posixPath)) return true;
   if (ignoredPaths.size === 0) return false;
   let candidate: string | undefined = posixPath;
   while (candidate) {
@@ -1058,9 +1069,10 @@ const createFinder = Effect.fn("WorkspaceSearchIndex.createFinder")(function* (
   cwd: string,
   variant: WorkspaceSearchIndexVariant,
 ) {
+  const create = yield* FileFinderCreate;
   const result = yield* Effect.try({
     try: () =>
-      FileFinder.create({
+      create({
         basePath: cwd,
         disableMmapCache: true,
         // Content indexing costs CPU/memory; path-only consumers use the lightweight index.
@@ -1402,6 +1414,10 @@ export const make = Effect.fn("WorkspaceSearchIndex.make")(function* (
   const searchContentsWithGit = Effect.fn("WorkspaceSearchIndex.searchContentsWithGit")(function* (
     input: Omit<ProjectSearchContentsInput, "cwd">,
   ): Effect.fn.Return<Option.Option<ProjectSearchContentsResult>> {
+    // Git would search a filter word (`src/ foo`, `foo *.ts`) as text, so filtered queries wait for
+    // fff. A lone word is never a filter to fff.
+    const words = input.query.trim().split(/\s+/);
+    if (words.length > 1 && words.some(isGrepFilterWord)) return Option.none();
     // Sized once per search: the regex runs below read the same files.
     const passes = yield* sharedGitGrepPasses;
     if (Option.isNone(passes)) return Option.none();
@@ -1467,13 +1483,20 @@ export const make = Effect.fn("WorkspaceSearchIndex.make")(function* (
     const matchesPerFile = new Map<string, number>();
     let fileCapped = false;
     let rangesCutOff = false;
+    // Git lists a file's lines together, so each file's ignore decision is made once.
+    let previousPath: string | undefined;
+    let excluded = false;
     for (const record of parseGitGrepRecords(
       result.value.stdout,
       3,
       result.value.stdoutTruncated,
     )) {
       const [relativePath, lineNumber, rawLine] = record as [string, string, string];
-      if (yield* isExcludedByIgnoreFiles(relativePath)) continue;
+      if (relativePath !== previousPath) {
+        previousPath = relativePath;
+        excluded = yield* isExcludedByIgnoreFiles(relativePath);
+      }
+      if (excluded) continue;
       const key = `${relativePath}\0${lineNumber}`;
       // Lines past the cut-off of a truncated ranges run have no ranges; stop there instead.
       if (rangesTruncated && !regexMatches.has(key)) {
@@ -1982,11 +2005,12 @@ export const make = Effect.fn("WorkspaceSearchIndex.make")(function* (
     const wordRegex =
       input.wholeWord && input.useRegex ? simplifyWholeWordRegex(input.query) : undefined;
     if (wordRegex === "") return { matches: [], truncated: false };
+    const searchInput = wordRegex === undefined ? input : { ...input, query: wordRegex };
     // Path reads subscribe through the symlink scan; content reads never reach it.
     yield* ensureWatching();
     yield* reloadIgnoredPaths(true);
     if (!(yield* isContentIndexReady())) {
-      const gitResult = yield* searchContentsWithGit(input);
+      const gitResult = yield* searchContentsWithGit(searchInput);
       if (Option.isSome(gitResult)) return gitResult.value;
       yield* waitForIndexReady(
         cwd,
@@ -2006,7 +2030,7 @@ export const make = Effect.fn("WorkspaceSearchIndex.make")(function* (
     const wholeWordPrefilter = buildWholeWordPrefilter(input);
     let { searchQuery, regexMode } = wholeWordPrefilter
       ? { searchQuery: wholeWordPrefilter.pattern, regexMode: true }
-      : buildContentSearchQuery(wordRegex === undefined ? input : { ...input, query: wordRegex });
+      : buildContentSearchQuery(searchInput);
     const deadline = performance.now() + CONTENT_SEARCH_TIME_BUDGET_MS;
     // Wrapping makes some invalid regexes valid (`a)|(b`), so fff compiles the regex as typed first.
     // It reports an invalid one whenever it returns lines for it.

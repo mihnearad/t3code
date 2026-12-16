@@ -10,12 +10,11 @@ import {
   type AtomCommandResult,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import { msg, part, plural } from "gt-react";
+import { type M, getMessages, msg, part, plural } from "gt-react";
 import { useRef, useState } from "react";
 
 import { toastManager } from "~/components/ui/toast";
 import { requestConfirmDialog } from "~/confirmDialog";
-import { m } from "~/i18n/messages";
 import { readPreparedConnection } from "~/state/session";
 import { projectEnvironment } from "~/state/projects";
 import { useAtomCommand } from "~/state/use-atom-command";
@@ -35,6 +34,7 @@ const transientError = (message: string) => new Error(message, { cause: TRANSIEN
 const isTransient = (error: unknown) => error instanceof Error && error.cause === TRANSIENT;
 
 function postBytes(
+  m: M,
   url: string,
   file: File,
   onProgress: (loaded: number) => void,
@@ -95,7 +95,7 @@ const waitForRetry = (delayMs: number, isCancelled: () => boolean) =>
     }
   });
 
-const describeError = (error: unknown) =>
+const describeError = (error: unknown, m: M) =>
   error instanceof Error && error.message ? error.message : m(msg("Upload failed."));
 
 interface UploadBatch {
@@ -117,6 +117,7 @@ interface UploadBatch {
 
 // Kept outside the hook: the React Compiler does not compile the counters this loop updates.
 export async function runUploadBatch(batch: UploadBatch) {
+  const m = await getMessages();
   const failures = batch.skipped.map((path) => m(msg`${{ path }}: skipped`));
   const tooLarge = batch.files.filter((dropped) => dropped.file.size > PROJECT_UPLOAD_MAX_BYTES);
   for (const dropped of tooLarge) {
@@ -165,6 +166,7 @@ export async function runUploadBatch(batch: UploadBatch) {
     let unregister = () => {};
     try {
       return await postBytes(
+        m,
         url,
         dropped.file,
         (loaded) => {
@@ -215,7 +217,7 @@ export async function runUploadBatch(batch: UploadBatch) {
         } catch (error) {
           if (batch.isCancelled()) break;
           failures.push(
-            m(msg`${{ path: dropped.relativePath }}: ${{ error: describeError(error) }}`),
+            m(msg`${{ path: dropped.relativePath }}: ${{ error: describeError(error, m) }}`),
           );
         } finally {
           inFlightBytes.delete(dropped);

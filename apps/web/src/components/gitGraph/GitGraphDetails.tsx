@@ -1,7 +1,7 @@
 import type { EnvironmentId, ScopedThreadRef, VcsCommitDetailsResult } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
 import { Check, Copy, FileDiff, File as FileIcon } from "lucide-react";
-import { part, plural, T, useGT } from "gt-react";
+import { part, plural, T, useGT, useMessages } from "gt-react";
 import { useRef, useState, type ReactNode } from "react";
 
 import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
@@ -43,8 +43,9 @@ function openUncommittedInDiff(threadRef: ScopedThreadRef) {
 
 function CopyHashButton({ sha }: { sha: string }) {
   const ref = useRef<HTMLButtonElement>(null);
+  const m = useMessages();
   const { copyToClipboard, isCopied } = useCopyToClipboard<void>({
-    onError: (error) => showAnchoredCopyErrorToast(ref, error),
+    onError: (error) => showAnchoredCopyErrorToast(ref, error, m),
     timeout: ANCHORED_COPY_TOAST_TIMEOUT_MS,
   });
   return (
