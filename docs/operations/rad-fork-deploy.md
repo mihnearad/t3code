@@ -4,6 +4,10 @@ This page applies to the `rad` branch of the RAD Digital Solutions fork only. It
 replaces the official nightly on our own machines with a build of `rad`. The
 upstream release workflow is in [release.md](./release.md).
 
+Agents run the whole cycle (check, merge, verify, push, build, install, Mac
+line) with the `rad-nightly` skill in `.claude/skills/rad-nightly/`. This page
+describes the steps it uses.
+
 The Linux hosts run the normal `t3` service. We install our build through
 `t3 update` from a private feed, so `t3 service`, the database backup and the
 automatic rollback on a failed start continue to work. The Mac runs only the
@@ -24,6 +28,12 @@ changed files are the fork's own changes, so the check selects the tests for
 our features. The script prints the files that both sides changed, because
 upstream can rename code that our features or tests use. It does not push,
 build or restart.
+
+A global gitleaks pre-commit hook often blocks the merge commit on upstream
+test fixtures and `.repos/` content. Run `scripts/rad-gitleaks-merge-gate.sh <tag>`.
+When it exits 0, every finding is also in the public upstream tag at the same
+path, and `SKIP_GITLEAKS=1 git commit` is safe. Any other finding came from
+the fork or from a conflict resolution: do not skip the hook.
 
 ## Version number
 
@@ -125,40 +135,17 @@ one time only:
 git clone https://github.com/mihnearad/t3code.git <checkout> && git -C <checkout> checkout rad
 ```
 
-For each update, set `T3_DIR` and `V` and paste the script below into the
-terminal. It pulls `rad`, builds the `.dmg`, quits the app, archives the
-installed app as a zip in `~/T3-app-backup`, installs the new app in
-`/Applications`, signs it and opens it.
+For each update, pull `rad` and run the script with the same version as the
+servers and the SHA-1 of the Apple Development certificate:
 
 ```sh
-T3_DIR=<checkout>
-V=0.1.8-preview.20261108.1
-(
-set -euo pipefail
-cd "$T3_DIR"
-git restore . && git checkout rad && git pull --ff-only origin rad
-vp i
-node scripts/update-release-package-versions.ts "$V"
-vp run build:desktop:bundle
-vp run dist:desktop:dmg:arm64
-DMG="release/T3-Code-$V-arm64.dmg"; [ -f "$DMG" ]
-MNT=$(hdiutil attach "$DMG" -nobrowse | grep -o '/Volumes/.*' | head -1); [ -d "$MNT" ]
-APP=$(ls -d "$MNT"/*.app | head -1); NAME=$(basename "$APP"); [ -n "$NAME" ] && [ -d "$APP" ]
-osascript -e "quit app \"${NAME%.app}\"" || true; sleep 2
-mkdir -p ~/T3-app-backup
-if [ -d "/Applications/$NAME" ]; then
-  rm -f ~/T3-app-backup/"${NAME%.app}-previous.zip"
-  ditto -c -k --keepParent "/Applications/$NAME" ~/T3-app-backup/"${NAME%.app}-previous.zip"
-  rm -rf "/Applications/$NAME"
-fi
-ditto "$APP" "/Applications/$NAME"
-hdiutil detach "$MNT"
-codesign --force --deep --sign "<identity-hash>" "/Applications/$NAME"
-codesign --verify --deep --strict "/Applications/$NAME"
-xattr -cr "/Applications/$NAME"
-open "/Applications/$NAME"
-)
+cd <checkout> && git restore . && git checkout rad && git pull --ff-only origin rad \
+  && RAD_SIGN_ID=<identity-hash> bash scripts/rad-mac-update.sh <V>
 ```
+
+`scripts/rad-mac-update.sh` builds the `.dmg`, quits the app, archives the
+installed app as a zip in `~/T3-app-backup`, installs the new app in
+`/Applications`, signs it and opens it.
 
 Obey these rules when you change the script:
 
