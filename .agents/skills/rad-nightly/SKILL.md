@@ -87,7 +87,7 @@ Run the build in the background (about 10 minutes). It must end with `BUILD-OK`.
 bash ../t3-rad-feed/deploy.sh <version>
 ```
 
-Run it in the background: it takes about 10 minutes per host. It installs on this host and every remote host, and checks that each host
+It installs on this host and every remote host, and checks that each host
 reports `t3 v<version>` and an active service. Restarting the service stops
 agent turns on that host; this session does not run under that service. An
 unreachable host is skipped: report it, it is not a stop condition.
