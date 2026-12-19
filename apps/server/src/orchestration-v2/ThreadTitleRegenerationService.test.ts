@@ -643,4 +643,36 @@ describe("ThreadTitleRegenerationService", () => {
       }).pipe(Effect.provide(harness.layer));
     }),
   );
+
+  it.effect("clears the regenerate marker within a minute when the provider hangs", () =>
+    Effect.gen(function* () {
+      // A hung regenerate once held a titles-lane slot for hours.
+      const harness = makeHarness({
+        generateTitle: () => Effect.never,
+      });
+      yield* Effect.gen(function* () {
+        const threads = yield* ThreadManagement.ThreadManagementService;
+        const service = yield* ThreadTitleRegeneration.ThreadTitleRegenerationService;
+        const threadId = yield* createThread({
+          command: "command:title:regen-hang:create",
+          thread: "thread:title:regen-hang",
+        });
+        yield* dispatchUserMessage({
+          command: "command:title:regen-hang:message",
+          threadId,
+          text: "Fix the flaky login test",
+        });
+        const requestId = yield* armRegeneration({ command: "command:title:regen-hang", threadId });
+
+        const fiber = yield* Effect.forkChild(
+          service.execute({ threadId, requestId, kind: { type: "regenerate" } }),
+        );
+        yield* TestClock.adjust("61 seconds");
+        yield* Fiber.join(fiber);
+        const projection = yield* threads.getThreadProjection(threadId);
+
+        assert.isNotOk(projection.thread.titleRegeneration);
+      }).pipe(Effect.provide(harness.layer));
+    }),
+  );
 });
