@@ -32,6 +32,13 @@ remove a note when upstream code makes it untrue.
 - `FileBrowserPanel.tsx`: rad keeps its own `useWorkspaceDownload`; upstream's
   `useFileDownload` stays for ChatMarkdown.
 - `ChatView.tsx`: rad keeps `gitGraphAvailable`.
+- `apps/server/src/orchestration-v2/Orchestrator.ts`: rad calls
+  `regenerateTitleEveryTurns` in `handleRunUpdate` when a run completes.
+  Upstream adds calls at the same place (19/12/2026:
+  `notifyDroppedSteerSenders`). Keep both: rad's call first.
+- `apps/web/src/components/chat/DiffStatLabel.tsx`: rad only exports
+  `formatCompactDiffCount` for `GitGraphDetails.tsx`. Take upstream's file and
+  add `export` again.
 
 ## Upstream API changes that broke rad code
 
@@ -57,3 +64,5 @@ remove a note when upstream code makes it untrue.
 - `check:changed` against the tag picks over 1000 test files and times out;
   it also exits 0 when format or typecheck fail. Use the steps in the skill.
 - Web browser tests need `--project browser`.
+- The duplicate migration check must ignore `*.test.ts`: each migration can
+  have a test file with the same number.
