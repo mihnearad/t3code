@@ -1,9 +1,9 @@
 import { LegendList, type LegendListRef } from "@legendapp/list/react";
-import { T, useGT, Var } from "gt-react";
+import { T, useGT, useMessages, Var } from "gt-react";
 import { ChevronsUpDown } from "lucide-react";
 import { memo, type RefObject } from "react";
 
-import { formatRelativeTimeLabel } from "~/timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { cn } from "~/lib/utils";
 import { Button } from "../ui/button";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
@@ -138,6 +138,7 @@ const GitGraphRowView = memo(function GitGraphRowView(props: {
   onExpand: (key: string) => void;
 }) {
   const gt = useGT();
+  const messages = useMessages();
   const { row, selected, compact, laneCount, columns } = props;
   const { commit, worktree, collapsed } = row;
   if (collapsed) {
@@ -217,7 +218,7 @@ const GitGraphRowView = memo(function GitGraphRowView(props: {
         <span className="truncate text-muted-foreground">{commit?.authorName ?? ""}</span>
       )}
       <span className="truncate text-right text-muted-foreground tabular-nums">
-        {commit ? formatRelativeTimeLabel(commit.authoredAt) : ""}
+        {commit ? formatRelativeTimeLabel(commit.authoredAt, messages) : ""}
       </span>
       {compact ? null : (
         <span className="truncate pe-2 font-mono text-muted-foreground">
