@@ -40,6 +40,16 @@ remove a note when upstream code makes it untrue.
   `formatCompactDiffCount` for `GitGraphDetails.tsx`. Take upstream's file and
   add `export` again.
 
+- `apps/web/src/components/chat/RightPanelSurfaceContent.tsx`: since
+  22/12/2026 upstream loads panels with `lazyPanel`. Load `GitGraphPanel` the
+  same way.
+- `apps/web/src/components/files/FileBrowserPanel.browser.test.tsx`: upstream
+  download tests expect `(cwd, path)`. Rad's `useWorkspaceDownload` mock gets
+  only `path`.
+- `WorkspaceFileSystem.ts`: upstream saves through `writeTarget` with a lock
+  per file and `ifRevisions`. Keep rad's `createOnly` in the contract and the
+  open flags, and add rad's four methods to the returned service.
+
 ## Upstream API changes that broke rad code
 
 - General Translation v12: `gt("x")` and `m(msg("{a}"),{a})` became gt`x` and
@@ -56,6 +66,9 @@ remove a note when upstream code makes it untrue.
   in `WorkspaceEntries.test.ts`).
 - Upstream renames internals that rad tests spy on (4606: `scanFiles` became
   `scanFilesAsync`).
+
+- 22/12/2026: `formatRelativeTimeLabel(iso, m, nowMs?)` moved from
+  `~/timestampFormat` to `@t3tools/client-runtime/relative-time`.
 
 ## Process
 
