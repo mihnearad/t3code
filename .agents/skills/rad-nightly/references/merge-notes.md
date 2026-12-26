@@ -50,6 +50,12 @@ remove a note when upstream code makes it untrue.
   per file and `ifRevisions`. Keep rad's `createOnly` in the contract and the
   open flags, and add rad's four methods to the returned service.
 
+- `FileBrowserPanel.tsx` since 26/12/2026: upstream has multi-file Download and
+  Copy file. Rad uses `useWorkspaceDownload` for one file (progress, cancel) and
+  upstream's `useFileDownload` for a multi-selection. The browser test mocks both.
+- `WorkspaceFileSystem.ts` since 26/12/2026: upstream writes with
+  `replaceContents`. Rad's `createOnly` needs its own `O_EXCL` write.
+
 ## Upstream API changes that broke rad code
 
 - General Translation v12: `gt("x")` and `m(msg("{a}"),{a})` became gt`x` and
@@ -70,6 +76,13 @@ remove a note when upstream code makes it untrue.
 - 22/12/2026: `formatRelativeTimeLabel(iso, m, nowMs?)` moved from
   `~/timestampFormat` to `@t3tools/client-runtime/relative-time`.
 
+- 26/12/2026: the `@t3tools/contracts` barrel is gone. Import from subpaths
+  (`@t3tools/contracts/git`, `/baseSchemas`, `/auth`, ...). `effect/http` and
+  `effect/reactivity` need namespace subpath imports
+  (`import * as Atom from "effect/reactivity/Atom"`).
+- 26/12/2026: `client-runtime` exports are plain strings. Add rad's
+  `state/git-graph`, `git-graph-collapse` and `git-graph-layout` again.
+
 ## Process
 
 - Gitleaks blocks most merge commits on `.repos/` and upstream test fixtures.
@@ -79,3 +92,4 @@ remove a note when upstream code makes it untrue.
 - Web browser tests need `--project browser`.
 - The duplicate migration check must ignore `*.test.ts`: each migration can
   have a test file with the same number.
+- A new nightly can raise the Node version in `engines`: `fnm install <version>`.
