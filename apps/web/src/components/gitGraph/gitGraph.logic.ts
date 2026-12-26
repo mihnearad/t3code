@@ -14,7 +14,7 @@ import type {
   VcsRepositoryRefsResult,
   VcsRepositoryWorktree,
   VcsStatusResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/git";
 
 const WORKTREE_ROW_PREFIX = "worktree:";
 export const GIT_GRAPH_WIDE_MIN_WIDTH = 900;

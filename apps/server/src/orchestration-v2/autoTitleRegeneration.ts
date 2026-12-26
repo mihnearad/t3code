@@ -1,4 +1,7 @@
-import { isListedThreadLineage, type OrchestrationV2AppThread } from "@t3tools/contracts";
+import {
+  isListedThreadLineage,
+  type OrchestrationV2AppThread,
+} from "@t3tools/contracts/orchestrationV2";
 
 // rad fork: decides when a completed run regenerates its thread's title. Kept out of
 // Orchestrator.ts so upstream merges touch as little fork code as possible.

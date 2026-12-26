@@ -3,7 +3,7 @@ import type {
   VcsRepositoryBranch,
   VcsRepositoryRefsResult,
   VcsRepositoryWorktree,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/git";
 import { Cloud, FolderGit2, Tag } from "lucide-react";
 import { T, useGT, Var } from "gt-react";
 import * as Schema from "effect/Schema";

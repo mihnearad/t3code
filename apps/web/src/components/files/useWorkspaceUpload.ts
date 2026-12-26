@@ -1,9 +1,9 @@
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
-  type EnvironmentId,
   PROJECT_UPLOAD_MAX_BYTES,
   type ProjectCreateUploadUrlInput,
   type ProjectCreateUploadUrlResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/project";
 import { resolveAssetUrl } from "@t3tools/client-runtime/state/assets";
 import { formatAttachmentSize } from "@t3tools/client-runtime/state/attachments";
 import {

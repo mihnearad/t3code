@@ -2,18 +2,17 @@ import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import {
-  VcsUnsupportedOperationError,
-  type EnvironmentAuthorizationError,
-  type GitCommandError,
-  type VcsCommitDetailsInput,
-  type VcsCommitDetailsResult,
-  type VcsError,
-  type VcsGraphInput,
-  type VcsGraphResult,
-  type VcsRepositoryRefsInput,
-  type VcsRepositoryRefsResult,
-} from "@t3tools/contracts";
+import type { EnvironmentAuthorizationError } from "@t3tools/contracts/auth";
+import type {
+  GitCommandError,
+  VcsCommitDetailsInput,
+  VcsCommitDetailsResult,
+  VcsGraphInput,
+  VcsGraphResult,
+  VcsRepositoryRefsInput,
+  VcsRepositoryRefsResult,
+} from "@t3tools/contracts/git";
+import { VcsUnsupportedOperationError, type VcsError } from "@t3tools/contracts/vcs";
 
 import { makeWorkspaceBoundCwdGuard } from "../workspace/workspaceBoundCwd.ts";
 import * as GitVcsDriver from "./GitVcsDriver.ts";

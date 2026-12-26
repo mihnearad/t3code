@@ -1,4 +1,6 @@
-import type { EnvironmentId, ScopedThreadRef, VcsCommitDetailsResult } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { VcsCommitDetailsResult } from "@t3tools/contracts/git";
 import * as Schema from "effect/Schema";
 import { Check, Copy, FileDiff, File as FileIcon } from "lucide-react";
 import { part, plural, T, useGT, useMessages } from "gt-react";

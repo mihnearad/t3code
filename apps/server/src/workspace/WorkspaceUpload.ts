@@ -6,11 +6,13 @@ import {
   PROJECT_UPLOAD_URL_TTL_MS,
   type ProjectCreateUploadUrlInput,
   type ProjectCreateUploadUrlResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/project";
 import * as Clock from "effect/Clock";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
-import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
+import * as HttpRouter from "effect/http/HttpRouter";
+import * as HttpServerRequest from "effect/http/HttpServerRequest";
+import * as HttpServerResponse from "effect/http/HttpServerResponse";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";

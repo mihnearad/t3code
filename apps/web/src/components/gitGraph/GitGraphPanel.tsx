@@ -2,13 +2,14 @@ import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import type { LegendListRef } from "@legendapp/list/react";
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import { GIT_GRAPH_PAGE_SIZE } from "@t3tools/client-runtime/state/git-graph";
-import type { ScopedThreadRef, VcsRepositoryWorktree } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { VcsRepositoryWorktree } from "@t3tools/contracts/git";
 import { useDebouncedValue } from "@tanstack/react-pacer";
 import { GitGraph } from "lucide-react";
 import { msg, T, useGT, useMessages } from "gt-react";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useContext, useLayoutEffect, useRef, useState } from "react";
 
 import { useLocalStorage } from "~/hooks/useLocalStorage";

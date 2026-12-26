@@ -1,5 +1,5 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import type { VcsGraphCommit, VcsRepositoryRefsResult } from "@t3tools/contracts";
+import type { VcsGraphCommit, VcsRepositoryRefsResult } from "@t3tools/contracts/git";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

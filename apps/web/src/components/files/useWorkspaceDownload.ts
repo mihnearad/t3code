@@ -1,4 +1,5 @@
-import type { AssetCreateUrlInput, AssetCreateUrlResult, EnvironmentId } from "@t3tools/contracts";
+import type { AssetCreateUrlInput, AssetCreateUrlResult } from "@t3tools/contracts/assets";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { resolveAssetUrl } from "@t3tools/client-runtime/state/assets";
 import { formatAttachmentSize } from "@t3tools/client-runtime/state/attachments";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";

@@ -1,6 +1,7 @@
 import { createGitGraphEnvironmentAtoms } from "@t3tools/client-runtime/state/git-graph";
-import type { EnvironmentId, VcsGraphInput } from "@t3tools/contracts";
-import { Atom } from "effect/reactivity";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { VcsGraphInput } from "@t3tools/contracts/git";
+import * as Atom from "effect/reactivity/Atom";
 
 import { connectionAtomRuntime } from "../connection/runtime";
 import { revisionedQuery } from "@t3tools/client-runtime/state/revisionedQuery";
