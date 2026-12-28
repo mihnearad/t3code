@@ -93,3 +93,6 @@ remove a note when upstream code makes it untrue.
 - The duplicate migration check must ignore `*.test.ts`: each migration can
   have a test file with the same number.
 - A new nightly can raise the Node version in `engines`: `fnm install <version>`.
+- `scripts/rad-merge-nightly.sh` ends with `check:changed`, which times out. When
+  the dry run shows no conflicts, run `git merge --no-ff --no-commit <tag>` and
+  then the skill's own checks (28/12/2026: 470 commits, no conflicts, no fixes).
