@@ -17,7 +17,8 @@ remove a note when upstream code makes it untrue.
   cwd (`rescan`, `drainRescans`, `refreshStates`); a passive caller returns at
   once while a rescan runs, or upstream's test hangs. Upstream edits the old
   inline loop: move its change into `rescan` (16/12/2026: the passive idle
-  window `passiveRefreshActiveMillis`).
+  window `passiveRefreshActiveMillis`; 30/12/2026: `lastSearchedAt` and `markSearched`
+  became the `searches` map, which also holds the directory identity).
 - `apps/server/src/workspace/WorkspaceSearchIndex.ts` and
   `WorkspaceFileSystem.test.ts`: rad filters upload-part files
   (`isUploadPartFilePath`). Keep both sides.
@@ -53,6 +54,9 @@ remove a note when upstream code makes it untrue.
 - `FileBrowserPanel.tsx` since 26/12/2026: upstream has multi-file Download and
   Copy file. Rad uses `useWorkspaceDownload` for one file (progress, cancel) and
   upstream's `useFileDownload` for a multi-selection. The browser test mocks both.
+- `FileBrowserPanel.tsx` since 30/12/2026: upstream keeps one `dragMention` in
+  state and ends drags with `endRowDrag`. Keep rad's `isRootDrop`, `onDragOver`,
+  `onDragLeave` and `onDrop` next to it.
 - `WorkspaceFileSystem.ts` since 26/12/2026: upstream writes with
   `replaceContents`. Rad's `createOnly` needs its own `O_EXCL` write.
 
@@ -96,3 +100,6 @@ remove a note when upstream code makes it untrue.
 - `scripts/rad-merge-nightly.sh` ends with `check:changed`, which times out. When
   the dry run shows no conflicts, run `git merge --no-ff --no-commit <tag>` and
   then the skill's own checks (28/12/2026: 470 commits, no conflicts, no fixes).
+- 30/12/2026: the full `vp run check` needs about 12 GB. When memory is short, run
+  it in three parts one after another: `apps/web`, `apps/server`, then all other
+  tracked paths except `.repos`. Each part takes about 10 seconds.
